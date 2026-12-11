@@ -194,7 +194,7 @@ There is no single "primary" tool. If the project defines a search-routing rules
 - **Firecrawl** (`mcp__firecrawl__firecrawl_search` / `mcp__firecrawl__firecrawl_scrape`) → structured local-business lookups (exact address, opening hours, "near me"), scraping a specific known URL (a venue's own site, a Michelin page), and Madrid Secreto category pages.
 - **Direct HTTP via Bash + curl** → the Guía Repsol API only (`guia-app-api.cloudapp.repsol.com`, no auth). Its venue-listing endpoint is a POST, so no scrape/fetch tool can reach it. Use for Spain/Portugal/Andorra discovery, then Firecrawl the returned `canonical` URL for the details the API omits. See `references/guia-repsol.md`.
 - **Built-in WebSearch/WebFetch** → last resort only (no site: filtering).
-- None available → Degraded Mode (see Resilience section).
+- None available → follow "Web search failure" in the Resilience section (training knowledge only, with the disclosure line in the Overview).
 
 Reddit is a top-priority source queried 3×/cuisine; it has its own pipeline (the Reddit bullet above), not a fallback chain. Cache the tool chosen per purpose for the session; re-detect only on error. MCP server prefixes differ between installations (e.g. `mcp__claude_ai_Exa__web_search_exa` instead of `mcp__exa__web_search_exa`) — when a name above is not available, use the equivalent tool from whichever Exa or Firecrawl server is installed.
 
@@ -207,7 +207,7 @@ Reddit is a top-priority source queried 3×/cuisine; it has its own pipeline (th
 
 ### Reddit: always 3 queries per cuisine — country language + cuisine language + English. Include diaspora communities for ethnic cuisines (diaspora knows authenticity better than locals).
 
-### Home-country business press: MANDATORY whenever a search for an ethnic cuisine outside its home country returns "this format does not exist here".
+### Home-country business press: whenever a search for an ethnic cuisine outside its home country returns "this format does not exist here"
 
 A specialist chain that expands out of its home country can be the only venue in a city doing a given format — and it will be invisible to local food media for years, because it arrived through **corporate expansion, not the restaurant scene**. No critic covered it because no critic was told about it. Search the home country's business wires, not its food press.
 
@@ -224,13 +224,13 @@ Equivalents exist per cuisine: Korean, Chinese, Italian and Thai operators all a
 2. **Community sources have a timestamp.** A diaspora thread is a snapshot of when it was written. A venue that opened afterwards cannot appear in it, however authoritative the thread is.
 3. **Absence of evidence read as evidence of absence.** Four source families agreeing still only proves those four families do not cover it. Say "I did not find one, in these sources" — never "there is none".
 
-**MANDATORY second query — the closure check.** A business-press hit proves the venue *opened*. It says nothing about whether it still exists. Before recommending, run a second query in the same language and same source family for `閉店` / `撤退` / `cierre` / `closure` plus the venue name, and — when the operator is a listed company — open its IR store-movement disclosure. Listed operators publish openings and closures in the same table; that table is the single most reliable status source available anywhere.
+**Second query — the closure check.** A business-press hit proves the venue *opened*. It says nothing about whether it still exists. Before recommending, run a second query in the same language and same source family for `閉店` / `撤退` / `cierre` / `closure` plus the venue name, and — when the operator is a listed company — open its IR store-movement disclosure. Listed operators publish openings and closures in the same table; that table is the single most reliable status source available anywhere.
 
 **Never take a live delivery-platform or menu-aggregator page as proof of life.** Uber Eats store pages, carta.menu / speisekarte.menu menus, Instagram reels and TheFork entries all persist long after a venue dies — they are not deprecated on closure, so they actively manufacture false confidence. A TripAdvisor page reading "Cerrado ahora" means *outside opening hours*, not permanently closed; it is not a status signal in either direction. **The one cheap, decisive test: if a venue has no Google Maps listing, it is almost certainly gone.** Check that the Maps pin resolves before the recommendation ships. **Worked failure:** `references/worked-failures.md` → "The closure that was never checked". Read it before recommending a venue whose evidence of existence is a business-press opening report.
 
 **Judging the result.** An inbound specialist chain trips the "chain" anti-pattern, and that tension is real, so state it rather than resolving it silently. A noodle-specialist chain from the cuisine's home country is a different object from a pan-Asian chain in the destination country — but the home-country standard (in-store milling, twice-daily noodle production) is a claim about the parent, not about the franchise in front of you. Verify it locally or mark it unverified.
 
-### Diaspora-language Q&A boards: MANDATORY for any ethnic-cuisine search outside the cuisine's home country, at the same level as Reddit.
+### Diaspora-language Q&A boards: every ethnic-cuisine search outside the cuisine's home country
 
 Residents of a city who come FROM the cuisine's country are the highest-signal source that exists for authenticity, and they almost never write in the local language, so no amount of Spanish/French/English searching reaches them. Query in the cuisine's language. **Why this format matters, with the cases behind the three rules below:** `references/worked-failures.md` → "Diaspora-language Q&A boards". Read it when a board answer conflicts with other sources and you need to decide how to weigh it.
 
@@ -245,23 +245,23 @@ Residents of a city who come FROM the cuisine's country are the highest-signal s
 
 **Guardrail:** these threads are often years old and the boards do not mark closures. Every venue that reaches the output still needs its own open-status check.
 
-### Madrid Secreto (madridsecreto.co): MANDATORY for every search where target city is Madrid OR anywhere in Comunidad de Madrid (Alcalá de Henares, Aranjuez, Chinchón, San Lorenzo de El Escorial, etc.). Same enforcement level as Reddit — never skip, regardless of cuisine or occasion. Search `site:madridsecreto.co {cuisine OR neighborhood OR query}` via Exa/Firecrawl, or fetch a relevant category page directly. Strong local editorial signal for hidden gems, neighborhood scenes, and trend spots. A positive mention on Madrid Secreto counts as one of the 2+ independent validations required by the Validation rule below.
+### Madrid Secreto (madridsecreto.co): every search in Madrid or anywhere in Comunidad de Madrid (Alcalá de Henares, Aranjuez, Chinchón, San Lorenzo de El Escorial, etc.), whatever the cuisine or occasion. Search `site:madridsecreto.co {cuisine OR neighborhood OR query}` via Exa/Firecrawl, or fetch a relevant category page directly. Strong local editorial signal for hidden gems, neighborhood scenes, and trend spots. A positive mention on Madrid Secreto counts as one of the 2+ independent validations required by the Validation rule below.
 
-### ComerJapones (comerjapones.com): MANDATORY for every Japanese-cuisine search in Spain, at the same enforcement level as Guía Repsol. Run by Roger Ortuño, a Japanese-food specialist writing in Spanish; the only source in the Spanish-language landscape that judges a Japanese venue on *washoku* terms rather than on sushi-market terms.
+### ComerJapones (comerjapones.com): every Japanese-cuisine search in Spain. Run by Roger Ortuño, a Japanese-food specialist writing in Spanish; the only source in the Spanish-language landscape that judges a Japanese venue on *washoku* terms rather than on sushi-market terms.
 
 Two assets, used differently:
 - **Venue finder** — `comerjapones.com/restaurante/?_localidad={city}` (paginated; the `restaurantes/` spelling redirects to `restaurante/`). Entries carry format tags (izakaya, omakase, kaiseki, "buena carta de sake") and a one-line editorial note. Firecrawl scrapes it fine.
 - **Long-form reviews** — `comerjapones.com/{slug}-{city}/`. These name the *dish* worth ordering in Japanese with the kanji, which is what makes the source uniquely valuable: it is usually the only place that says which specific bowl at a given venue is the one to get.
 
-**Why this matters for non-sushi searches.** Spain's Japanese coverage is overwhelmingly sushi-first — Michelin, Repsol and Google all rank the omakase layer and are close to blind to udon, soba, tempura, teishoku and katei ryori. ComerJapones is the corrective: it is where a specific udon or tempura recommendation actually exists. On an udon-and-tempura search, every other source returned either the UDON chain or an omakase counter.
+**Why this matters for non-sushi searches.** Spain's Japanese coverage is overwhelmingly sushi-first — Michelin, Repsol and Google all rank the omakase layer and are close to blind to udon, soba, tempura, teishoku and katei ryori. ComerJapones is the corrective: it is where a specific udon or tempura recommendation actually exists.
 
 **Guardrail — check the date on every review.** A large share of the long-form posts are from 2007-2012 and some venues in them are permanently closed (Janatomo is flagged in-page as `cerrado permanentemente`, but not all are). The finder entries are refreshed more recently. Treat the dish recommendation as durable and the venue's existence as unverified: always confirm open status separately.
 
 A ComerJapones review or finder entry counts as one of the 2+ independent validations required by the Validation rule below.
 
-### Raisin (raisin.digital): ALWAYS check for wine bar / natural wine searches. Search `raisin.digital {city}` or fetch `raisin.digital/en/explore/{country}/{region}/{city}/`. Cross-reference every candidate against Raisin — presence on Raisin is a strong quality signal for natural/organic/biodynamic wine venues.
+### Raisin (raisin.digital): every wine bar or natural wine search. Search `raisin.digital {city}` or fetch `raisin.digital/en/explore/{country}/{region}/{city}/`. Cross-reference every candidate against Raisin — presence on Raisin is a strong quality signal for natural/organic/biodynamic wine venues.
 
-### Guía Repsol (guiarepsol.com): MANDATORY for every search in Spain, Portugal, or Andorra — same enforcement level as Reddit, never skip. Full spec in `references/guia-repsol.md`; read it before the first call.
+### Guía Repsol (guiarepsol.com): every search in Spain, Portugal or Andorra. Full spec in `references/guia-repsol.md`; read it before the first call.
 
 Two award systems, and the distinction decides which one you want:
 - **Soletes** (`calificacion;S`, 5,500+) — casual: bars, tabernas, chiringuitos, cafés, vinotecas, heladerías. This is the default for most searches, and the layer Michelin does not cover at all.
@@ -271,7 +271,7 @@ Two award systems, and the distinction decides which one you want:
 
 **Fallback when Bash is unavailable or the API changes:** `site:guiarepsol.com/es/fichas/solete {type} {city}` via Firecrawl (path-scoping restricts results to Soletes; swap `/restaurante` for Soles).
 
-**Three guardrails, all mandatory:**
+**Guardrails:**
 1. An award means "was once judged good", not "is currently good" — Soles are rarely revoked and an edition does not re-inspect every listed venue (figures in `references/guia-repsol.md` → Guardrails). Always confirm `schedule.businessStatus` from `GET /poi/{id}`.
 2. Prefer inspector- and chef-sourced Soletes (`cocineros;`) over celebrity-sourced (`famosos;`) — a celebrity Solete is a personal pick, not an inspected award.
 3. The badge is a filter, not a ranking. Shortlist with it, then rank by taste profile.
@@ -449,7 +449,7 @@ Round history lives in `cities/{city}.md`, not in the recommendation file. This 
 - round exclusion list (cities/{city}.md `## Excluded` — never re-recommend)
 
 ### Debrief
-On every /restaurant invocation (before routing, skip if message contains Record signals): check recommendations/ for files from last 30 days with no matching feedback-log entries. If found AND not previously asked: "Last time I recommended {N} places in {city}. Tried any? A quick rating helps me learn." Then proceed with user's actual request. Mark asked batches with `<!-- debrief: asked YYYY-MM-DD -->` in the recommendation file. Max 1 debrief per session. If 3 consecutive debriefs get no response → pause debriefs for 30 days.
+On every /restaurant invocation (before routing, skip if message contains Record signals): check recommendations/ for files from last 30 days with no matching feedback-log entries. If found AND not previously mentioned: add one line to the notes above the recap — "Not rated yet from {date}: {names} ({city}). Tell me a score any time and I will log it." It is a statement, not a question: do not wait for an answer, carry on with the user's actual request. Mark mentioned batches with `<!-- debrief: asked YYYY-MM-DD -->` in the recommendation file. Max 1 debrief per session. If 3 consecutive debriefs get no response → pause debriefs for 30 days.
 
 Skip debrief for active multi-round searches — if the most recent round in `cities/{city}.md` is < 7 days old with no feedback-log entry AND has an active exclusion list, the search is still in progress.
 

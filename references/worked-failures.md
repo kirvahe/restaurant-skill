@@ -11,7 +11,7 @@ The cases behind several Search Rules in `SKILL.md`, plus dated observations abo
 
 ## Home-country business press
 
-Rules: `SKILL.md` → "Home-country business press" (MANDATORY), including the closure check and the proof-of-life rule.
+Rules: `SKILL.md` → "Home-country business press", including the closure check and the proof-of-life rule.
 
 ### The udon house no local source knew about
 
@@ -33,7 +33,7 @@ What it shows: a business-press hit proves an opening, not a current venue. Run 
 
 ## Diaspora-language Q&A boards
 
-Rules: `SKILL.md` → "Diaspora-language Q&A boards" (MANDATORY).
+Rules: `SKILL.md` → "Diaspora-language Q&A boards".
 
 ### Why the Q&A format matters more than the platform
 

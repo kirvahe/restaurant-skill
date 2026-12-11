@@ -28,14 +28,14 @@ Tier prefix appears at the START of the Sources line in each card:
 
 ```
 > Example St 12 · 500m from home
-> [Google Maps](https://maps.google.com/...) · GM 4.5 (1,600+) · **Sources:** [A] Pepe Rodríguez interview (El Comidista 2024) + Michelin Bib Gourmand 2026
+> [Google Maps](https://www.google.com/maps/search/...) · GM 4.5 (1,600+) · **Sources:** [A] Pepe Rodríguez interview (El Comidista 2024) + Michelin Bib Gourmand 2026
 ```
 
 vs.
 
 ```
 > Av. Marbella, 12 · Marbella centre
-> [Google Maps](https://maps.google.com/...) · GM 4.6 (842 — likely tourist-inflated, treat as ~4.0) · **Sources:** [C] GM only
+> [Google Maps](https://www.google.com/maps/search/...) · GM 4.6 (842 — likely tourist-inflated, treat as ~4.0) · **Sources:** [C] GM only
 ```
 
 The tier is informational, not blocking. A [C] candidate can still be recommended if it's the right fit, but the user knows the confidence level at a glance and can choose accordingly.
